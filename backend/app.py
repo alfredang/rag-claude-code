@@ -61,10 +61,14 @@ async def query_documents(request: QueryRequest):
         session_id = request.session_id
         if not session_id:
             session_id = rag_system.session_manager.create_session()
-        
-        # Process query using RAG system
-        answer, sources = rag_system.query(request.query, session_id)
-        
+
+        # Run the (sync) RAG query in a thread to avoid blocking the event loop,
+        # while still allowing the Agent SDK's async internals to work.
+        import anyio
+        answer, sources = await anyio.to_thread.run_sync(
+            lambda: rag_system.query(request.query, session_id)
+        )
+
         return QueryResponse(
             answer=answer,
             sources=sources,

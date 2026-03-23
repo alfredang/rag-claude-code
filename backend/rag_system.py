@@ -16,13 +16,16 @@ class RAGSystem:
         # Initialize core components
         self.document_processor = DocumentProcessor(config.CHUNK_SIZE, config.CHUNK_OVERLAP)
         self.vector_store = VectorStore(config.CHROMA_PATH, config.EMBEDDING_MODEL, config.MAX_RESULTS)
-        self.ai_generator = AIGenerator(config.ANTHROPIC_API_KEY, config.ANTHROPIC_MODEL)
         self.session_manager = SessionManager(config.MAX_HISTORY)
-        
+
         # Initialize search tools
         self.tool_manager = ToolManager()
         self.search_tool = CourseSearchTool(self.vector_store)
         self.tool_manager.register_tool(self.search_tool)
+
+        # Initialize AI generator with tool manager
+        self.ai_generator = AIGenerator()
+        self.ai_generator.set_tool_manager(self.tool_manager)
     
     def add_course_document(self, file_path: str) -> Tuple[Course, int]:
         """
@@ -120,7 +123,7 @@ class RAGSystem:
         
         # Generate response using AI with tools
         response = self.ai_generator.generate_response(
-            query=prompt,
+            query_text=prompt,
             conversation_history=history,
             tools=self.tool_manager.get_tool_definitions(),
             tool_manager=self.tool_manager
