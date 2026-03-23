@@ -26,6 +26,8 @@ cd backend && uv run uvicorn app:app --reload --port 8000
 
 Requires Python 3.13+, `uv` package manager, and Claude Code CLI authenticated (for the Agent SDK). No Anthropic API key needed — the Agent SDK uses Claude Code's built-in OAuth token.
 
+**Always use `uv` for package management** — never use `pip` directly. Use `uv sync` to install, `uv add` to add packages, `uv run` to execute.
+
 ## Architecture
 
 **Backend** (`backend/`): FastAPI application with a modular RAG pipeline.

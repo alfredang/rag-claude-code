@@ -77,6 +77,19 @@ async def query_documents(request: QueryRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.post("/api/new-chat")
+async def new_chat(request: QueryRequest):
+    """Clear session history and return a fresh session ID"""
+    try:
+        # Clear old session if provided
+        if request.session_id:
+            rag_system.session_manager.clear_session(request.session_id)
+        # Create a new session
+        session_id = rag_system.session_manager.create_session()
+        return {"session_id": session_id}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/api/courses", response_model=CourseStats)
 async def get_course_stats():
     """Get course analytics and statistics"""

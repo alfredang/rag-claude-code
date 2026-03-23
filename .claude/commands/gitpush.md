@@ -1,0 +1,2 @@
+Add all changes, commit with the message provided in $ARGUMENTS, and push to remote in a single command. Do not run git status or git diff first - just execute the add, commit, and push directly.
+Example: git add . && git commit -m "$ARGUMENTS" && git push
